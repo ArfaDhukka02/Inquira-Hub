@@ -35,4 +35,5 @@ ENV/
 # macOS / Windows system files
 .DS_Store
 Thumbs.db
+k8s/mysql-secret.yaml
 
