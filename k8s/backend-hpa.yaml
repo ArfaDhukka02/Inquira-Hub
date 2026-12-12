@@ -1,3 +1,5 @@
+# Scales the backend between 2 and 5 pods to keep average CPU near 70% of the
+# 100m request. Needs metrics-server (minikube: `minikube addons enable metrics-server`).
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:

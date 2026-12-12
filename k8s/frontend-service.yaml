@@ -3,7 +3,7 @@ kind: Service
 metadata:
   name: frontend
 spec:
-  type: NodePort
+  type: ClusterIP   # reached through the ingress; no node port needed
   selector:
     app: frontend
   ports:

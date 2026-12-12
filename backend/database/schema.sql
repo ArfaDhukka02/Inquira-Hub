@@ -2,12 +2,14 @@ CREATE DATABASE IF NOT EXISTS inquira_hub;
 USE inquira_hub;
 
 CREATE TABLE IF NOT EXISTS users (
-    id            INT AUTO_INCREMENT PRIMARY KEY,
-    username      VARCHAR(50)  UNIQUE NOT NULL,
-    email         VARCHAR(100) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    token         VARCHAR(100),
-    created_at    DATETIME DEFAULT CURRENT_TIMESTAMP
+    id               INT AUTO_INCREMENT PRIMARY KEY,
+    username         VARCHAR(50)  UNIQUE NOT NULL,
+    email            VARCHAR(100) UNIQUE NOT NULL,
+    password_hash    VARCHAR(255) NOT NULL,
+    token_hash       CHAR(64),    -- SHA-256 of the login token, never the token itself
+    token_expires_at DATETIME,    -- UTC
+    created_at       DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_users_token_hash (token_hash)
 );
 
 CREATE TABLE IF NOT EXISTS questions (
@@ -29,7 +31,8 @@ CREATE TABLE IF NOT EXISTS answers (
     ai_generated TINYINT(1) DEFAULT 0,
     created_at   DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (question_id) REFERENCES questions(id),
-    FOREIGN KEY (user_id)     REFERENCES users(id)
+    FOREIGN KEY (user_id)     REFERENCES users(id),
+    INDEX idx_answers_question (question_id)
 );
 
 CREATE TABLE IF NOT EXISTS votes (
@@ -40,5 +43,6 @@ CREATE TABLE IF NOT EXISTS votes (
     value       TINYINT NOT NULL,  -- 1 or -1
     created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY unique_vote (user_id, target_type, target_id),
+    INDEX idx_votes_target (target_type, target_id),
     FOREIGN KEY (user_id) REFERENCES users(id)
 );

@@ -1,9 +1,13 @@
+# /api/<path> goes to the backend as /<path>; everything else goes to the frontend.
+# Needs the NGINX ingress controller (minikube: `minikube addons enable ingress`).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: inquira-ingress
   annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
     nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
 spec:
   ingressClassName: nginx
   rules:

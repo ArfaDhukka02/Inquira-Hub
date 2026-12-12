@@ -4,4 +4,4 @@ metadata:
   name: inquira-configmap
 data:
   DB_NAME: inquira_hub
-  DB_USER: root
+  DB_USER: inquira

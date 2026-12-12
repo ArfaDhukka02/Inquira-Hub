@@ -1,39 +1,30 @@
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-*.pyc
-*.sqlite3
+.pytest_cache/
+venv/
+.venv/
 
-# Dependencies
+# Node
 node_modules/
+frontend/build/
 
-# Environment variables
+# Secrets: real values live only in .env files and in the cluster
 .env
 *.env
 .env.local
 .env.production
+!.env.example
+k8s/*secret*.yaml
 
-# Virtual environment
-venv/
-env/
-ENV/
-
-# IDE / Editor files
+# IDE / editor
 .vscode/
 .idea/
-*.sublime-project
-*.sublime-workspace
 
-# Logs
+# Logs and dumps
 *.log
-
-
 *.dump
 
-# macOS / Windows system files
+# OS
 .DS_Store
 Thumbs.db
-k8s/mysql-secret.yaml
-
