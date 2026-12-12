@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: inquira-configmap
+data:
+  DB_NAME: inquira_hub
+  DB_USER: inquira

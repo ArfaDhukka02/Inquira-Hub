@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "/api";
 
 export async function signup(username, email, password) {
     const res = await fetch(`${API_URL}/signup`, {

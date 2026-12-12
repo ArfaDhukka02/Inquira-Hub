@@ -1,0 +1,52 @@
+# Local stack: React (NGINX) -> FastAPI -> MySQL.
+#   cp .env.example .env   # set passwords (and an Anthropic key for AI answers)
+#   docker compose up --build
+# App: http://localhost:8080   API docs: http://localhost:8000/docs
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Named "backend" to match the Kubernetes Service, so frontend/nginx.conf
+  # works unchanged in both places.
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"   # direct access for local debugging and /docs
+    environment:
+      DB_HOST: db
+      DB_USER: ${DB_USER:-inquira}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_NAME: inquira_hub
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0   # pinned: the same major version as Kubernetes
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: inquira_hub
+      # The app connects as this limited user, not as root
+      MYSQL_USER: ${DB_USER:-inquira}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./backend/database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u $$MYSQL_USER -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  db_data: {}
